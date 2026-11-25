@@ -86,7 +86,8 @@ await writeFile(path.join(dist, 'app-shell.html'), shell);
 for (const route of routes) {
   const body = await render(route.path);
   const html = withMeta(shell, route).replace(marker, `<div id="root" data-prerendered="${route.path}">${body}</div>`);
-  const file = route.path === '/' ? 'index.html' : path.join(route.path.slice(1), 'index.html');
+  // Archivo .html (no carpeta): el hosting lo sirve en /ruta sin redirigir a /ruta/
+  const file = route.path === '/' ? 'index.html' : `${route.path.slice(1)}.html`;
   await mkdir(path.dirname(path.join(dist, file)), { recursive: true });
   await writeFile(path.join(dist, file), html);
 }
