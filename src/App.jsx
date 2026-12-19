@@ -86,6 +86,7 @@ const techStack = ["React 19", "Vite", "Tailwind CSS", "Framer Motion", "Three.j
 function Home() {
   const navigate = useNavigate();
   const promoMes = usePromoMes();
+  const navidad = promoMes === 'Diciembre'; // el popup se viste de fiesta solo en diciembre
   const [loading, setLoading] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
@@ -158,7 +159,7 @@ function Home() {
         )}
       </AnimatePresence>
 
-      {/* Popup de Promoción Abril */}
+      {/* Popup de Promoción (tema navideño en diciembre) */}
       <AnimatePresence>
         {showPromo && (
           <motion.div
@@ -172,12 +173,26 @@ function Home() {
               initial={{ scale: 0.8, y: 50, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
               exit={{ scale: 0.8, y: 50, opacity: 0 }}
-              className="relative max-w-xl w-full bg-gradient-to-br from-[#1e293b] to-[#0f172a] rounded-[3rem] overflow-hidden shadow-[0_0_100px_rgba(59,130,246,0.3)] border border-white/10"
+              className={`relative max-w-xl w-full max-h-[90vh] overflow-y-auto rounded-[3rem] border ${navidad ? 'bg-gradient-to-br from-[#14532d] via-[#0f2a1f] to-[#3f0d12] border-amber-300/30 shadow-[0_0_100px_rgba(251,191,36,0.25)]' : 'bg-gradient-to-br from-[#1e293b] to-[#0f172a] border-white/10 shadow-[0_0_100px_rgba(59,130,246,0.3)]'}`}
               onClick={e => e.stopPropagation()}
             >
               {/* Decorative elements */}
-              <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/20 rounded-full blur-3xl"></div>
-              <div className="absolute bottom-0 left-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl"></div>
+              {navidad ? (
+                <div aria-hidden="true" className="pointer-events-none select-none text-white">
+                  <div className="h-3 w-full bg-[repeating-linear-gradient(45deg,#dc2626_0_14px,#f8fafc_14px_28px)]" />
+                  <span className="absolute top-8 left-6 text-2xl opacity-40">❄</span>
+                  <span className="absolute top-24 right-20 text-lg opacity-30">❄</span>
+                  <span className="absolute top-1/2 left-4 text-base opacity-30">❄</span>
+                  <span className="absolute bottom-24 right-6 text-2xl opacity-30">❄</span>
+                  <span className="absolute bottom-5 left-6 text-3xl">🎄</span>
+                  <span className="absolute bottom-5 right-6 text-3xl">🎁</span>
+                </div>
+              ) : (
+                <>
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/20 rounded-full blur-3xl"></div>
+                  <div className="absolute bottom-0 left-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl"></div>
+                </>
+              )}
 
               <button
                 aria-label="Cerrar promoción"
@@ -187,26 +202,31 @@ function Home() {
                 <X className="w-8 h-8" />
               </button>
 
-              <div className="p-10 md:p-14">
-                <span className="inline-block py-1.5 px-4 rounded-full bg-blue-500/10 text-blue-400 text-[10px] font-black tracking-[0.2em] mb-6 border border-blue-500/20 uppercase">
-                  ⚡ Oportunidad Limitada
+              <div className="p-7 md:px-12 md:py-9">
+                <span className={`inline-block py-1.5 px-4 rounded-full text-[10px] font-black tracking-[0.2em] mb-4 border uppercase ${navidad ? 'bg-red-600/20 text-amber-200 border-amber-300/40' : 'bg-blue-500/10 text-blue-400 border-blue-500/20'}`}>
+                  {navidad ? '🎅 Especial de Navidad' : '⚡ Oportunidad Limitada'}
                 </span>
-                <h3 className="text-4xl md:text-5xl font-black text-white mb-6 leading-tight italic tracking-tighter">
-                  ¡Gran Promoción <span className="text-blue-400">Hasta {promoMes}!</span>
+                <h3 className="text-3xl md:text-5xl font-black text-white mb-4 leading-tight italic tracking-tighter">
+                  {navidad ? (
+                    <>¡Promo Navideña <span className="text-amber-300">de {promoMes}!</span></>
+                  ) : (
+                    <>¡Gran Promoción <span className="text-blue-400">Hasta {promoMes}!</span></>
+                  )}
                 </h3>
-                <p className="text-lg text-slate-400 font-medium mb-10 leading-relaxed">
-                  Llevamos tu negocio al siguiente nivel con una web informativa de élite.
-                  Diseño profesional, ultra-rápido y optimizado para ventas en toda Argentina.
+                <p className={`text-lg font-medium mb-6 leading-relaxed ${navidad ? 'text-emerald-50/80' : 'text-slate-400'}`}>
+                  {navidad
+                    ? 'Regalale a tu negocio su propia web y empezá el año vendiendo. Diseño profesional, rápido y pensado para toda Argentina.'
+                    : 'Llevamos tu negocio al siguiente nivel con una web informativa de élite. Diseño profesional, ultra-rápido y optimizado para ventas en toda Argentina.'}
                 </p>
 
-                <div className="bg-white/5 border border-white/10 rounded-3xl p-8 mb-10 relative overflow-hidden group">
-                  <div className="relative z-10 flex items-center justify-between">
+                <div className="bg-white/5 border border-white/10 rounded-3xl p-6 mb-6 relative overflow-hidden group">
+                  <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                     <div>
                       <p className="text-slate-400 font-bold uppercase tracking-widest text-[10px] mb-2">Desde solo</p>
                       <div className="text-5xl font-black text-white">${PROMO_PRICE}</div>
                     </div>
-                    <div className="text-right">
-                      <p className="text-blue-400 font-black italic text-xl">PROMO PRO</p>
+                    <div className="sm:text-right">
+                      <p className={`font-black italic text-xl ${navidad ? 'text-amber-300' : 'text-blue-400'}`}>{navidad ? 'PROMO FIESTAS' : 'PROMO PRO'}</p>
                       <p className="text-[10px] text-slate-400 font-bold uppercase mt-1">Sujeto a cupos</p>
                     </div>
                   </div>
@@ -219,13 +239,13 @@ function Home() {
                     openWhatsApp(`Promo de $${PROMO_PRICE}`);
                     setShowPromo(false);
                   }}
-                  className="w-full bg-blue-600 text-white py-6 rounded-2xl font-black text-xl uppercase tracking-tighter shadow-2xl transition-all flex items-center justify-center gap-3"
+                  className={`w-full text-white py-5 rounded-2xl font-black text-xl uppercase tracking-tighter shadow-2xl transition-all flex items-center justify-center gap-3 ${navidad ? 'bg-red-600' : 'bg-blue-600'}`}
                 >
                   <MessageCircle className="w-6 h-6" />
                   Quiero mi Promo
                 </motion.button>
 
-                <p className="text-center text-[10px] text-slate-600 font-bold uppercase tracking-widest mt-6">
+                <p className={`text-center text-[10px] font-bold uppercase tracking-widest mt-6 ${navidad ? 'text-emerald-100/60 px-8' : 'text-slate-600'}`}>
                   Válido para personas de 20 a 45 años • Emprendedores y Pymes
                 </p>
               </div>
